@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Ngân hàng 1000 câu hỏi · Giải thuật nền tảng KHDL (UET.DSE2053)</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css"/>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f9;
+      --border: #dce3f0;
+      --text: #162033;
+      --muted: #5a6780;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #e0ecff;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #283549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --primary-soft: rgba(96, 165, 250, 0.16);
+      --good: #4ade80;
+      --good-bg: rgba(34, 197, 94, 0.16);
+      --bad: #f87171;
+      --bad-bg: rgba(239, 68, 68, 0.16);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .brand-badge { color: #0f172a; }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn, .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn:hover, .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .nav-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    [data-theme="dark"] .nav-btn.active { color: #0f172a; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-good { background: var(--good); border-color: var(--good); color: #fff; }
+    .btn-danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .hidden { display: none !important; }
+
+    /* Stats strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
+
+    /* Quick modes */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .mode-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mode-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .mode-card h3 { margin: 0; font-size: 1rem; }
+    .mode-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .mode-pill {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Lecture selector */
+    .track-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .lec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .lec-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .lec-item input { margin-top: 3px; accent-color: var(--primary); }
+    .lec-item-title { font-weight: 600; display: block; }
+    .lec-item-meta { font-size: 0.75rem; color: var(--muted); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 145px;
+    }
+    .filter-group label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    select, input[type="text"] {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 10px 0 14px;
+      font-size: 0.86rem;
+    }
+    .check-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    /* Quiz runner */
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .badge-lec { background: var(--primary-soft); color: var(--primary); }
+    .badge-easy { background: var(--good-bg); color: var(--good); }
+    .badge-medium { background: var(--warn-bg); color: var(--warn); }
+    .badge-hard { background: var(--bad-bg); color: var(--bad); }
+    .badge-exam { background: #ede9fe; color: #6d28d9; }
+    [data-theme="dark"] .badge-exam { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+
+    .q-text {
+      font-size: 1.03rem;
+      margin-bottom: 16px;
+      white-space: pre-line;
+      overflow-x: auto;
+    }
+    .q-text code, .opt-text code, .expl-box code {
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.14s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-key {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-btn.selected .opt-key { background: var(--primary); color: #fff; }
+    .opt-btn.correct { border-color: var(--good); background: var(--good-bg); }
+    .opt-btn.correct .opt-key { background: var(--good); color: #fff; }
+    .opt-btn.wrong { border-color: var(--bad); background: var(--bad-bg); }
+    .opt-btn.wrong .opt-key { background: var(--bad); color: #fff; }
+    .opt-text { flex: 1; overflow-x: auto; }
+
+    .expl-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 4px solid var(--primary);
+      background: var(--surface-2);
+      font-size: 0.92rem;
+      overflow-x: auto;
+    }
+    .expl-box.good { border-left-color: var(--good); }
+    .expl-box.bad { border-left-color: var(--bad); }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    /* Navigator grid */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .nav-dot {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-dot.current { border: 2px solid var(--primary); }
+    .nav-dot.answered { background: var(--primary-soft); color: var(--primary); }
+    .nav-dot.ok { background: var(--good-bg); color: var(--good); border-color: var(--good); }
+    .nav-dot.ng { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+    .nav-dot.flagged::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    /* Analytics bar */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 74px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .bar-bg {
+      height: 12px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fg { height: 100%; border-radius: 999px; }
+
+    /* Explorer cards */
+    .bank-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--surface);
+    }
+    .pager {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .timer-pill {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      font-size: 0.88rem;
+    }
+    .timer-pill.urgent { background: var(--bad-bg); color: var(--bad); }
+    .kbd-hint { font-size: 0.76rem; color: var(--muted); margin-top: 10px; }
+
+    @media (max-width: 640px) {
+      .bar-row { grid-template-columns: 105px 1fr 60px; font-size: 0.78rem; }
+      .panel { padding: 14px; }
+      .q-text { font-size: 0.98rem; }
+      .opt-btn { padding: 10px 12px; font-size: 0.9rem; }
+      .kbd-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">1000 CÂU</span>
+      <span>Quiz Giải thuật nền tảng KHDL</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" id="tab-setup" onclick="switchView('setup')">Thiết lập</button>
+      <button class="nav-btn hidden" id="tab-quiz" onclick="switchView('quiz')">Đang làm</button>
+      <button class="nav-btn hidden" id="tab-result" onclick="switchView('result')">Kết quả</button>
+      <button class="nav-btn" id="tab-bank" onclick="switchView('bank')">Kho 1000 câu</button>
+      <button class="nav-btn" id="theme-btn" onclick="toggleTheme()" title="Đổi giao diện sáng/tối">🌙</button>
+      <a class="nav-btn" href="index.html">← Bài giảng</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: SETUP ==================== -->
+    <section id="view-setup">
+      <div class="stats-grid" id="global-stats"></div>
+
+      <div class="mode-grid">
+        <button class="mode-card" onclick="startMockExam()">
+          <span class="mode-pill">Đề mẫu Buổi 15</span>
+          <h3>Thi thử cuối kỳ (36 câu · 60 phút)</h3>
+          <p>Trải đều cả 15 bài giảng, đồng hồ đếm ngược 60 phút, chấm điểm và phân tích chi tiết sau khi nộp.</p>
+        </button>
+        <button class="mode-card" onclick="startQuickPractice(20)">
+          <span class="mode-pill">Luyện tập nhanh</span>
+          <h3>Luyện ngẫu nhiên 20 câu</h3>
+          <p>Ưu tiên các câu chưa làm từ toàn bộ 15 bài giảng, hiện đáp án và lời giải ngay sau mỗi câu.</p>
+        </button>
+        <button class="mode-card" onclick="startReviewWrong()">
+          <span class="mode-pill">Cải thiện điểm yếu</span>
+          <h3 id="wrong-card-title">Ôn lại câu làm sai (0)</h3>
+          <p>Tập trung luyện lại các câu đã trả lời sai để nắm chắc kiến thức trước khi thi.</p>
+        </button>
+        <button class="mode-card" onclick="startReviewFlagged()">
+          <span class="mode-pill">Đánh dấu</span>
+          <h3 id="flag-card-title">Câu đã gắn cờ (0)</h3>
+          <p>Xem và làm lại các câu hỏi bạn đã đánh dấu cần chú ý trong quá trình ôn tập.</p>
+        </button>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin:0 0 10px;font-size:1.1rem;">Tùy chỉnh bài luyện tập / kiểm tra</h2>
+        <div class="track-bar">
+          <button class="btn btn-sm" onclick="selectLectures('all')">Chọn tất cả 15 bài</button>
+          <button class="btn btn-sm" onclick="selectLectures('none')">Bỏ chọn</button>
+          <button class="btn btn-sm" onclick="selectLectures([1,2,3,4])">Mạch 1 (Bài 1–4)</button>
+          <button class="btn btn-sm" onclick="selectLectures([5,6,7])">Mạch 2 (Bài 5–7)</button>
+          <button class="btn btn-sm" onclick="selectLectures([8,9])">Mạch 3 (Bài 8–9)</button>
+          <button class="btn btn-sm" onclick="selectLectures([10,11])">Mạch 4 (Bài 10–11)</button>
+          <button class="btn btn-sm" onclick="selectLectures([12,13,14,15])">Mạch 5 (Bài 12–15)</button>
+        </div>
+
+        <div class="lec-grid" id="lec-selector"></div>
+
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="f-diff">Độ khó</label>
+            <select id="f-diff" onchange="updateMatchCount()">
+              <option value="all">Tất cả độ khó</option>
+              <option value="easy">Cơ bản</option>
+              <option value="medium">Trung bình</option>
+              <option value="hard">Nâng cao</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="f-type">Dạng câu hỏi</label>
+            <select id="f-type" onchange="updateMatchCount()">
+              <option value="all">Tất cả dạng</option>
+              <option value="concept">Lý thuyết & Thiết kế</option>
+              <option value="calc">Tính toán & Chạy vết</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="f-count">Số lượng câu</label>
+            <select id="f-count">
+              <option value="10">10 câu</option>
+              <option value="20" selected>20 câu</option>
+              <option value="36">36 câu (chuẩn đề thi)</option>
+              <option value="50">50 câu</option>
+              <option value="100">100 câu</option>
+              <option value="all">Tất cả câu khớp lọc</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="f-mode">Chế độ</label>
+            <select id="f-mode">
+              <option value="practice">Luyện tập (hiện giải thích ngay)</option>
+              <option value="exam">Thi thử (chấm khi nộp bài)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <label><input type="checkbox" id="f-exam-style" onchange="updateMatchCount()"/> Chỉ câu phong cách Đề mẫu Buổi 15</label>
+          <label><input type="checkbox" id="f-unseen"/> Ưu tiên câu chưa làm</label>
+          <label><input type="checkbox" id="f-shuffle-q" checked/> Xáo trộn thứ tự câu</label>
+          <label><input type="checkbox" id="f-shuffle-o" checked/> Xáo trộn đáp án A–D</label>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <span id="match-count" style="font-size:0.9rem;color:var(--muted);font-weight:600;"></span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="exportProgress()">Xuất tiến độ</button>
+            <button class="btn btn-sm" onclick="resetProgress()">Xóa tiến độ</button>
+            <button class="btn btn-primary" onclick="startCustomQuiz()">Bắt đầu làm bài →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ RUNNER ==================== -->
+    <section id="view-quiz" class="hidden">
+      <div class="panel">
+        <div class="quiz-header">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong id="q-counter">Câu 1 / 20</strong>
+            <span class="timer-pill" id="q-timer">00:00</span>
+            <span class="badge" id="q-mode-badge">Luyện tập</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="btn-flag" onclick="toggleFlagCurrent()">☆ Gắn cờ</button>
+            <button class="btn btn-sm" onclick="toggleNavDrawer()">Bảng câu hỏi</button>
+            <button class="btn btn-sm btn-good" onclick="finishSession()">Nộp bài</button>
+          </div>
+        </div>
+
+        <div class="progress-track"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+
+        <div id="nav-drawer" class="hidden" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+          <div style="font-size:0.8rem;color:var(--muted);">Chạm số để nhảy nhanh tới câu hỏi (chấm cam = đã gắn cờ):</div>
+          <div class="nav-grid" id="nav-grid"></div>
+        </div>
+
+        <div class="badges" id="q-badges"></div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options-list" id="q-options"></div>
+        <div class="expl-box hidden" id="q-expl"></div>
+
+        <div class="quiz-footer">
+          <button class="btn" id="btn-prev" onclick="moveQ(-1)">← Câu trước</button>
+          <span id="q-answered-info" style="font-size:0.84rem;color:var(--muted);"></span>
+          <button class="btn btn-primary" id="btn-next" onclick="moveQ(1)">Câu tiếp →</button>
+        </div>
+        <div class="kbd-hint">Phím tắt: 1–4 hoặc A–D chọn đáp án · ← / → chuyển câu · F gắn cờ</div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS ==================== -->
+    <section id="view-result" class="hidden">
+      <div class="panel">
+        <h2 style="margin:0 0 12px;">Kết quả & Phân tích</h2>
+        <div class="stats-grid" id="res-summary"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          <button class="btn btn-primary" id="btn-retry-wrong" onclick="retrySessionWrong()">Làm lại các câu sai</button>
+          <button class="btn" onclick="switchView('setup')">← Về trang thiết lập</button>
+        </div>
+        <h3 style="margin:0 0 10px;font-size:0.98rem;">Độ chính xác theo từng Bài giảng</h3>
+        <div id="res-bars"></div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:1rem;">Xem lại chi tiết câu hỏi</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm active" onclick="renderReviewList('all')">Tất cả</button>
+            <button class="btn btn-sm" onclick="renderReviewList('wrong')">Chỉ câu sai</button>
+            <button class="btn btn-sm" onclick="renderReviewList('correct')">Chỉ câu đúng</button>
+            <button class="btn btn-sm" onclick="renderReviewList('flagged')">Đã gắn cờ</button>
+          </div>
+        </div>
+        <div id="res-review-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: BANK EXPLORER ==================== -->
+    <section id="view-bank" class="hidden">
+      <div class="panel">
+        <h2 style="margin:0 0 12px;font-size:1.1rem;">Tra cứu Ngân hàng 1000 câu hỏi</h2>
+        <div class="filter-row">
+          <div class="filter-group" style="flex:1;min-width:200px;">
+            <label for="b-search">Tìm kiếm từ khóa</label>
+            <input type="text" id="b-search" placeholder="Ví dụ: PageRank, DGIM, Huffman, B+-Tree, Grace Hash..." oninput="bankPage=1;renderBank()"/>
+          </div>
+          <div class="filter-group">
+            <label for="b-lec">Bài giảng</label>
+            <select id="b-lec" onchange="bankPage=1;renderBank()"></select>
+          </div>
+          <div class="filter-group">
+            <label for="b-diff">Độ khó</label>
+            <select id="b-diff" onchange="bankPage=1;renderBank()">
+              <option value="all">Tất cả</option>
+              <option value="easy">Cơ bản</option>
+              <option value="medium">Trung bình</option>
+              <option value="hard">Nâng cao</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="b-type">Dạng</label>
+            <select id="b-type" onchange="bankPage=1;renderBank()">
+              <option value="all">Tất cả</option>
+              <option value="concept">Lý thuyết & Thiết kế</option>
+              <option value="calc">Tính toán & Chạy vết</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="b-status">Trạng thái</label>
+            <select id="b-status" onchange="bankPage=1;renderBank()">
+              <option value="all">Tất cả</option>
+              <option value="unseen">Chưa làm</option>
+              <option value="correct">Đã làm đúng</option>
+              <option value="wrong">Đã làm sai</option>
+              <option value="flagged">Đã gắn cờ</option>
+            </select>
+          </div>
+        </div>
+        <div id="bank-summary" style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;"></div>
+        <div id="bank-list"></div>
+        <div class="pager" id="bank-pager"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="quiz-data.js"></script>
+  <script>
+    const BANK = window.QUIZ_BANK || [];
+    const META = window.QUIZ_META || { lectures: [] };
+    const STORAGE_KEY = "uet_dse2053_quiz_progress_v1";
+
+    const DIFF_LABELS = { easy: "Cơ bản", medium: "Trung bình", hard: "Nâng cao" };
+    const TYPE_LABELS = { concept: "Lý thuyết & Thiết kế", calc: "Tính toán & Chạy vết" };
+
+    let progress = loadProgress();
+    let session = null;
+    let timerHandle = null;
+    let bankPage = 1;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          return {
+            answered: obj.answered || {}, // id -> { correct: bool, attempts: n }
+            flagged: obj.flagged || {},   // id -> true
+          };
+        }
+      } catch (e) {}
+      return { answered: {}, flagged: {} };
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatRichText(str) {
+      let s = escapeHtml(str);
+      // Inline code `...`
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      // Bold **...**
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      return s;
+    }
+
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === "function" && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const nxt = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", nxt);
+      localStorage.setItem("uet_quiz_theme", nxt);
+      document.getElementById("theme-btn").textContent = nxt === "dark" ? "☀️" : "🌙";
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem("uet_quiz_theme");
+      if (saved === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("theme-btn").textContent = "☀️";
+      }
+    }
+
+    function switchView(name) {
+      ["setup", "quiz", "result", "bank"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+        const tab = document.getElementById("tab-" + v);
+        if (tab) tab.classList.toggle("active", v === name);
+      });
+      if (name === "setup") renderSetup();
+      if (name === "bank") renderBank();
+    }
+
+    function renderSetup() {
+      const total = BANK.length;
+      const ansKeys = Object.keys(progress.answered);
+      const doneCount = ansKeys.length;
+      const rightCount = ansKeys.filter(id => progress.answered[id].correct).length;
+      const wrongCount = ansKeys.filter(id => !progress.answered[id].correct).length;
+      const flagCount = Object.keys(progress.flagged).filter(id => progress.flagged[id]).length;
+      const acc = doneCount ? Math.round((rightCount / doneCount) * 100) : 0;
+
+      document.getElementById("global-stats").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Tổng ngân hàng</div><div class="stat-val">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Đã luyện</div><div class="stat-val">${doneCount} / ${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Độ chính xác</div><div class="stat-val" style="color:var(--good)">${acc}%</div></div>
+        <div class="stat-card"><div class="stat-label">Câu cần ôn lại</div><div class="stat-val" style="color:var(--bad)">${wrongCount}</div></div>
+      `;
+      document.getElementById("wrong-card-title").textContent = `Ôn lại câu làm sai (${wrongCount})`;
+      document.getElementById("flag-card-title").textContent = `Câu đã gắn cờ (${flagCount})`;
+
+      const selEl = document.getElementById("lec-selector");
+      const checkedSet = new Set(
+        Array.from(selEl.querySelectorAll("input:checked")).map(i => Number(i.value))
+      );
+      const firstInit = selEl.children.length === 0;
+
+      selEl.innerHTML = META.lectures.map(l => {
+        const qs = BANK.filter(q => q.lecture === l.id);
+        const ok = qs.filter(q => progress.answered[q.id]?.correct).length;
+        const checked = firstInit || checkedSet.has(l.id) ? "checked" : "";
+        const shortTitle = l.title.replace(/^Bài \d+\s—\s/, "");
+        return `
+          <label class="lec-item">
+            <input type="checkbox" value="${l.id}" ${checked} onchange="updateMatchCount()"/>
+            <div>
+              <span class="lec-item-title">Bài ${String(l.id).padStart(2, "0")}: ${escapeHtml(shortTitle)}</span>
+              <span class="lec-item-meta">${l.count} câu · Đúng ${ok}/${l.count}</span>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      updateMatchCount();
+    }
+
+    function selectLectures(which) {
+      const inputs = document.querySelectorAll("#lec-selector input[type='checkbox']");
+      inputs.forEach(inp => {
+        const id = Number(inp.value);
+        if (which === "all") inp.checked = true;
+        else if (which === "none") inp.checked = false;
+        else inp.checked = which.includes(id);
+      });
+      updateMatchCount();
+    }
+
+    function getFilteredPool() {
+      const selectedLecs = new Set(
+        Array.from(document.querySelectorAll("#lec-selector input:checked")).map(i => Number(i.value))
+      );
+      const diff = document.getElementById("f-diff").value;
+      const type = document.getElementById("f-type").value;
+      const examOnly = document.getElementById("f-exam-style").checked;
+      return BANK.filter(q => {
+        if (!selectedLecs.has(q.lecture)) return false;
+        if (diff !== "all" && q.difficulty !== diff) return false;
+        if (type !== "all" && q.type !== type) return false;
+        if (examOnly && !q.examStyle) return false;
+        return true;
+      });
+    }
+
+    function updateMatchCount() {
+      const pool = getFilteredPool();
+      document.getElementById("match-count").textContent = `Khớp ${pool.length} câu hỏi trong ngân hàng.`;
+    }
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function prepareSessionQuestions(rawList, shuffleOpts) {
+      return rawList.map(q => {
+        if (!shuffleOpts) {
+          return { ...q, displayOptions: q.options.slice(), displayAnswer: q.answer };
+        }
+        const pairs = q.options.map((text, idx) => ({ text, isAns: idx === q.answer }));
+        const shuf = shuffleArr(pairs);
+        return {
+          ...q,
+          displayOptions: shuf.map(p => p.text),
+          displayAnswer: shuf.findIndex(p => p.isAns),
+        };
+      });
+    }
+
+    function startSession(rawList, mode, timeLimitSec, shuffleOpts) {
+      if (!rawList.length) {
+        alert("Không có câu hỏi nào phù hợp với lựa chọn hiện tại.");
+        return;
+      }
+      clearInterval(timerHandle);
+      const qs = prepareSessionQuestions(rawList, shuffleOpts);
+      session = {
+        questions: qs,
+        mode,
+        answers: new Array(qs.length).fill(null),
+        current: 0,
+        startedAt: Date.now(),
+        elapsedSec: 0,
+        timeLimitSec: timeLimitSec || 0,
+        finished: false,
+      };
+      document.getElementById("tab-quiz").classList.remove("hidden");
+      document.getElementById("tab-result").classList.add("hidden");
+      document.getElementById("q-mode-badge").textContent = mode === "exam" ? "Thi thử (chấm khi nộp)" : "Luyện tập";
+      switchView("quiz");
+      renderCurrentQuestion();
+      startTimer();
+    }
+
+    function startMockExam() {
+      // Stratified 36 questions across all 15 lectures (2-3 per lecture)
+      const picked = [];
+      const lecs = shuffleArr(Array.from({ length: 15 }, (_, i) => i + 1));
+      lecs.forEach((lec, idx) => {
+        const need = idx < 6 ? 3 : 2; // 6*3 + 9*2 = 36
+        const pool = shuffleArr(BANK.filter(q => q.lecture === lec));
+        picked.push(...pool.slice(0, need));
+      });
+      startSession(shuffleArr(picked), "exam", 60 * 60, true);
+    }
+
+    function startQuickPractice(n) {
+      const unseen = shuffleArr(BANK.filter(q => !progress.answered[q.id]));
+      const seen = shuffleArr(BANK.filter(q => progress.answered[q.id]));
+      const list = unseen.concat(seen).slice(0, n);
+      startSession(list, "practice", 0, true);
+    }
+
+    function startReviewWrong() {
+      const list = shuffleArr(BANK.filter(q => progress.answered[q.id] && !progress.answered[q.id].correct));
+      if (!list.length) { alert("Bạn chưa có câu làm sai nào!"); return; }
+      startSession(list, "practice", 0, true);
+    }
+
+    function startReviewFlagged() {
+      const list = shuffleArr(BANK.filter(q => progress.flagged[q.id]));
+      if (!list.length) { alert("Bạn chưa gắn cờ câu hỏi nào!"); return; }
+      startSession(list, "practice", 0, false);
+    }
+
+    function startCustomQuiz() {
+      let pool = getFilteredPool();
+      if (!pool.length) { alert("Vui lòng chọn ít nhất một bài giảng có câu hỏi khớp bộ lọc."); return; }
+      const priorUnseen = document.getElementById("f-unseen").checked;
+      const shufQ = document.getElementById("f-shuffle-q").checked;
+      const shufO = document.getElementById("f-shuffle-o").checked;
+      const countVal = document.getElementById("f-count").value;
+      const mode = document.getElementById("f-mode").value;
+
+      if (priorUnseen) {
+        const u = pool.filter(q => !progress.answered[q.id]);
+        const s = pool.filter(q => progress.answered[q.id]);
+        pool = (shufQ ? shuffleArr(u) : u).concat(shufQ ? shuffleArr(s) : s);
+      } else if (shufQ) {
+        pool = shuffleArr(pool);
+      }
+      if (countVal !== "all") {
+        pool = pool.slice(0, Number(countVal));
+      }
+      const limit = mode === "exam" ? Math.max(10, Math.round(pool.length * 100)) : 0;
+      startSession(pool, mode, limit, shufO);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerHandle);
+      const pill = document.getElementById("q-timer");
+      function tick() {
+        if (!session || session.finished) return;
+        session.elapsedSec = Math.floor((Date.now() - session.startedAt) / 1000);
+        if (session.timeLimitSec > 0) {
+          const rem = session.timeLimitSec - session.elapsedSec;
+          pill.textContent = "⏱ " + formatTime(rem);
+          pill.classList.toggle("urgent", rem <= 300);
+          if (rem <= 0) {
+            finishSession(true);
+          }
+        } else {
+          pill.textContent = "⏱ " + formatTime(session.elapsedSec);
+          pill.classList.remove("urgent");
+        }
+      }
+      tick();
+      timerHandle = setInterval(tick, 1000);
+    }
+
+    function renderCurrentQuestion() {
+      const q = session.questions[session.current];
+      const userAns = session.answers[session.current];
+      const n = session.questions.length;
+
+      document.getElementById("q-counter").textContent = `Câu ${session.current + 1} / ${n} (#${q.id})`;
+      document.getElementById("q-progress").style.width = `${((session.current + 1) / n) * 100}%`;
+
+      const answeredCnt = session.answers.filter(a => a !== null).length;
+      document.getElementById("q-answered-info").textContent = `Đã chọn: ${answeredCnt}/${n}`;
+
+      const isFlagged = !!progress.flagged[q.id];
+      document.getElementById("btn-flag").textContent = isFlagged ? "★ Đã gắn cờ" : "☆ Gắn cờ";
+
+      document.getElementById("q-badges").innerHTML = `
+        <span class="badge badge-lec">Bài ${String(q.lecture).padStart(2, "0")}</span>
+        <span class="badge">${escapeHtml(q.topic)}</span>
+        <span class="badge badge-${q.difficulty}">${DIFF_LABELS[q.difficulty]}</span>
+        <span class="badge">${TYPE_LABELS[q.type]}</span>
+        ${q.examStyle ? '<span class="badge badge-exam">Phong cách đề mẫu</span>' : ""}
+      `;
+
+      const qTextEl = document.getElementById("q-text");
+      qTextEl.innerHTML = formatRichText(q.question);
+
+      const revealNow = session.mode === "practice" && userAns !== null;
+      const optsEl = document.getElementById("q-options");
+      const letters = ["A", "B", "C", "D"];
+      optsEl.innerHTML = q.displayOptions.map((opt, idx) => {
+        let cls = "opt-btn";
+        if (revealNow) {
+          if (idx === q.displayAnswer) cls += " correct";
+          else if (idx === userAns) cls += " wrong";
+        } else if (idx === userAns) {
+          cls += " selected";
+        }
+        return `
+          <button class="${cls}" ${revealNow ? "disabled" : ""} onclick="selectOption(${idx})">
+            <span class="opt-key">${letters[idx]}</span>
+            <span class="opt-text">${formatRichText(opt)}</span>
+          </button>
+        `;
+      }).join("");
+
+      const explEl = document.getElementById("q-expl");
+      if (revealNow) {
+        const ok = userAns === q.displayAnswer;
+        explEl.className = "expl-box " + (ok ? "good" : "bad");
+        explEl.innerHTML = `<strong>${ok ? "✓ Chính xác!" : "✗ Chưa đúng — Đáp án đúng là " + letters[q.displayAnswer] + "."}</strong><br/>${formatRichText(q.explanation)}`;
+      } else {
+        explEl.className = "expl-box hidden";
+        explEl.innerHTML = "";
+      }
+
+      document.getElementById("btn-prev").disabled = session.current === 0;
+      document.getElementById("btn-next").textContent = session.current === n - 1 ? "Nộp bài ✓" : "Câu tiếp →";
+
+      renderNavGrid();
+      renderMathIn(document.getElementById("view-quiz"));
+    }
+
+    function selectOption(idx) {
+      if (!session || session.finished) return;
+      if (session.mode === "practice" && session.answers[session.current] !== null) return;
+      session.answers[session.current] = idx;
+      const q = session.questions[session.current];
+      if (session.mode === "practice") {
+        const isCorrect = idx === q.displayAnswer;
+        const prev = progress.answered[q.id] || { attempts: 0 };
+        progress.answered[q.id] = { correct: isCorrect, attempts: prev.attempts + 1 };
+        saveProgress();
+      }
+      renderCurrentQuestion();
+    }
+
+    function moveQ(delta) {
+      if (!session) return;
+      const next = session.current + delta;
+      if (next >= session.questions.length) {
+        finishSession();
+        return;
+      }
+      if (next >= 0 && next < session.questions.length) {
+        session.current = next;
+        renderCurrentQuestion();
+      }
+    }
+
+    function toggleFlagCurrent() {
+      if (!session) return;
+      const id = session.questions[session.current].id;
+      progress.flagged[id] = !progress.flagged[id];
+      if (!progress.flagged[id]) delete progress.flagged[id];
+      saveProgress();
+      renderCurrentQuestion();
+    }
+
+    function toggleNavDrawer() {
+      document.getElementById("nav-drawer").classList.toggle("hidden");
+      renderNavGrid();
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById("nav-grid");
+      if (!session) return;
+      grid.innerHTML = session.questions.map((q, i) => {
+        const a = session.answers[i];
+        let cls = "nav-dot";
+        if (i === session.current) cls += " current";
+        if (progress.flagged[q.id]) cls += " flagged";
+        if (a !== null) {
+          if (session.mode === "practice") cls += (a === q.displayAnswer ? " ok" : " ng");
+          else cls += " answered";
+        }
+        return `<button class="${cls}" onclick="session.current=${i};renderCurrentQuestion()">${i + 1}</button>`;
+      }).join("");
+    }
+
+    function finishSession(autoTimeout) {
+      if (!session || session.finished) return;
+      if (!autoTimeout && session.mode === "exam") {
+        const unans = session.answers.filter(a => a === null).length;
+        if (unans > 0 && !confirm(`Còn ${unans} câu chưa chọn đáp án. Bạn có chắc muốn nộp bài không?`)) {
+          return;
+        }
+      }
+      session.finished = true;
+      clearInterval(timerHandle);
+
+      // Record progress for exam mode
+      session.questions.forEach((q, i) => {
+        const a = session.answers[i];
+        if (a !== null) {
+          const ok = a === q.displayAnswer;
+          const prev = progress.answered[q.id] || { attempts: 0 };
+          progress.answered[q.id] = { correct: ok, attempts: prev.attempts + 1 };
+        }
+      });
+      saveProgress();
+
+      document.getElementById("tab-result").classList.remove("hidden");
+      renderResults();
+      switchView("result");
+    }
+
+    function renderResults() {
+      const n = session.questions.length;
+      let ok = 0, ng = 0, skip = 0;
+      const byLec = {};
+      session.questions.forEach((q, i) => {
+        const a = session.answers[i];
+        if (!byLec[q.lecture]) byLec[q.lecture] = { total: 0, ok: 0 };
+        byLec[q.lecture].total++;
+        if (a === null) skip++;
+        else if (a === q.displayAnswer) { ok++; byLec[q.lecture].ok++; }
+        else ng++;
+      });
+      const pct = Math.round((ok / n) * 100);
+      const score10 = ((ok / n) * 10).toFixed(2).replace(".", ",");
+
+      document.getElementById("res-summary").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Điểm (thang 10)</div><div class="stat-val" style="color:var(--primary)">${score10}</div></div>
+        <div class="stat-card"><div class="stat-label">Đúng / Tổng</div><div class="stat-val" style="color:var(--good)">${ok} / ${n} (${pct}%)</div></div>
+        <div class="stat-card"><div class="stat-label">Sai / Bỏ trống</div><div class="stat-val" style="color:var(--bad)">${ng} / ${skip}</div></div>
+        <div class="stat-card"><div class="stat-label">Thời gian</div><div class="stat-val">${formatTime(session.elapsedSec)}</div></div>
+      `;
+
+      document.getElementById("btn-retry-wrong").disabled = (ng + skip) === 0;
+
+      const lecs = Object.keys(byLec).map(Number).sort((a, b) => a - b);
+      document.getElementById("res-bars").innerHTML = lecs.map(l => {
+        const st = byLec[l];
+        const p = Math.round((st.ok / st.total) * 100);
+        const col = p >= 75 ? "var(--good)" : p >= 50 ? "var(--warn)" : "var(--bad)";
+        return `
+          <div class="bar-row">
+            <strong>Bài ${String(l).padStart(2, "0")}</strong>
+            <div class="bar-bg"><div class="bar-fg" style="width:${p}%;background:${col}"></div></div>
+            <span>${st.ok}/${st.total} (${p}%)</span>
+          </div>
+        `;
+      }).join("");
+
+      renderReviewList("all");
+    }
+
+    function renderReviewList(filter) {
+      const letters = ["A", "B", "C", "D"];
+      const items = session.questions
+        .map((q, i) => ({ q, i, a: session.answers[i] }))
+        .filter(({ q, a }) => {
+          if (filter === "wrong") return a !== q.displayAnswer;
+          if (filter === "correct") return a === q.displayAnswer;
+          if (filter === "flagged") return !!progress.flagged[q.id];
+          return true;
+        });
+
+      const el = document.getElementById("res-review-list");
+      if (!items.length) {
+        el.innerHTML = `<p style="color:var(--muted)">Không có câu hỏi nào trong mục lọc này.</p>`;
+        return;
+      }
+      el.innerHTML = items.map(({ q, i, a }) => {
+        const ok = a === q.displayAnswer;
+        const statusHtml = a === null
+          ? `<span class="badge badge-medium">Chưa trả lời</span>`
+          : ok
+            ? `<span class="badge badge-easy">✓ Đúng</span>`
+            : `<span class="badge badge-hard">✗ Sai (bạn chọn ${letters[a]})</span>`;
+        return `
+          <div class="bank-card">
+            <div class="badges">
+              <span class="badge badge-lec">Câu ${i + 1} · Bài ${String(q.lecture).padStart(2, "0")}</span>
+              <span class="badge">${escapeHtml(q.topic)}</span>
+              ${statusHtml}
+            </div>
+            <div class="q-text" style="margin-bottom:10px;">${formatRichText(q.question)}</div>
+            <div style="font-size:0.9rem;margin-bottom:8px;">
+              ${q.displayOptions.map((o, idx) => {
+                const style = idx === q.displayAnswer
+                  ? "color:var(--good);font-weight:700;"
+                  : (idx === a ? "color:var(--bad);text-decoration:line-through;" : "color:var(--muted);");
+                return `<div style="${style}">${letters[idx]}. ${formatRichText(o)}</div>`;
+              }).join("")}
+            </div>
+            <div class="expl-box ${ok ? 'good' : 'bad'}" style="margin-top:8px;">
+              <strong>Lời giải:</strong> ${formatRichText(q.explanation)}
+            </div>
+          </div>
+        `;
+      }).join("");
+      renderMathIn(el);
+    }
+
+    function retrySessionWrong() {
+      if (!session) return;
+      const wrongQs = session.questions
+        .filter((q, i) => session.answers[i] !== q.displayAnswer)
+        .map(q => BANK.find(orig => orig.id === q.id))
+        .filter(Boolean);
+      if (!wrongQs.length) return;
+      startSession(shuffleArr(wrongQs), "practice", 0, true);
+    }
+
+    /* ==================== BANK EXPLORER ==================== */
+    function initBankFilters() {
+      const sel = document.getElementById("b-lec");
+      sel.innerHTML = `<option value="all">Tất cả 15 bài (1000 câu)</option>` +
+        META.lectures.map(l => `<option value="${l.id}">Bài ${String(l.id).padStart(2, "0")} (${l.count} câu)</option>`).join("");
+    }
+
+    function renderBank() {
+      const kw = document.getElementById("b-search").value.trim().toLowerCase();
+      const lec = document.getElementById("b-lec").value;
+      const diff = document.getElementById("b-diff").value;
+      const type = document.getElementById("b-type").value;
+      const status = document.getElementById("b-status").value;
+
+      const filtered = BANK.filter(q => {
+        if (lec !== "all" && q.lecture !== Number(lec)) return false;
+        if (diff !== "all" && q.difficulty !== diff) return false;
+        if (type !== "all" && q.type !== type) return false;
+        if (status === "unseen" && progress.answered[q.id]) return false;
+        if (status === "correct" && !progress.answered[q.id]?.correct) return false;
+        if (status === "wrong" && !(progress.answered[q.id] && !progress.answered[q.id].correct)) return false;
+        if (status === "flagged" && !progress.flagged[q.id]) return false;
+        if (kw) {
+          const hay = (q.question + " " + q.topic + " " + q.explanation + " " + q.options.join(" ")).toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const perPage = 20;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (bankPage > totalPages) bankPage = totalPages;
+      const slice = filtered.slice((bankPage - 1) * perPage, bankPage * perPage);
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById("bank-summary").textContent =
+        `Hiển thị ${slice.length} / ${filtered.length} câu hỏi khớp bộ lọc (Trang ${bankPage}/${totalPages}).`;
+
+      const listEl = document.getElementById("bank-list");
+      listEl.innerHTML = slice.map(q => `
+        <div class="bank-card">
+          <div class="badges">
+            <span class="badge badge-lec">#${q.id} · Bài ${String(q.lecture).padStart(2, "0")}</span>
+            <span class="badge">${escapeHtml(q.topic)}</span>
+            <span class="badge badge-${q.difficulty}">${DIFF_LABELS[q.difficulty]}</span>
+            <span class="badge">${TYPE_LABELS[q.type]}</span>
+            ${q.examStyle ? '<span class="badge badge-exam">Phong cách đề mẫu</span>' : ""}
+          </div>
+          <div class="q-text" style="margin-bottom:10px;">${formatRichText(q.question)}</div>
+          <div style="font-size:0.9rem;margin-bottom:10px;">
+            ${q.options.map((o, idx) => `<div><strong>${letters[idx]}.</strong> ${formatRichText(o)}</div>`).join("")}
+          </div>
+          <button class="btn btn-sm" onclick="toggleBankAnswer(${q.id})">Hiện / Ẩn đáp án & lời giải</button>
+          <div class="expl-box good hidden" id="bank-ans-${q.id}" style="margin-top:10px;">
+            <strong>Đáp án đúng: ${letters[q.answer]}</strong><br/>
+            ${formatRichText(q.explanation)}
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("bank-pager").innerHTML = `
+        <button class="btn btn-sm" ${bankPage <= 1 ? "disabled" : ""} onclick="bankPage--;renderBank();window.scrollTo(0,0)">← Trang trước</button>
+        <span style="font-size:0.86rem;font-weight:700;">Trang ${bankPage} / ${totalPages}</span>
+        <button class="btn btn-sm" ${bankPage >= totalPages ? "disabled" : ""} onclick="bankPage++;renderBank();window.scrollTo(0,0)">Trang sau →</button>
+      `;
+
+      renderMathIn(listEl);
+    }
+
+    function toggleBankAnswer(id) {
+      const el = document.getElementById("bank-ans-" + id);
+      if (el) el.classList.toggle("hidden");
+    }
+
+    function exportProgress() {
+      const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "quiz-progress-dse2053.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetProgress() {
+      if (!confirm("Xóa toàn bộ lịch sử làm bài và câu gắn cờ đã lưu?")) return;
+      progress = { answered: {}, flagged: {} };
+      saveProgress();
+      renderSetup();
+    }
+
+    // Keyboard shortcuts during quiz
+    document.addEventListener("keydown", e => {
+      if (document.getElementById("view-quiz").classList.contains("hidden")) return;
+      if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (k === "1" || k === "a") selectOption(0);
+      else if (k === "2" || k === "b") selectOption(1);
+      else if (k === "3" || k === "c") selectOption(2);
+      else if (k === "4" || k === "d") selectOption(3);
+      else if (e.key === "ArrowRight") moveQ(1);
+      else if (e.key === "ArrowLeft") moveQ(-1);
+      else if (k === "f") toggleFlagCurrent();
+    });
+
+    initTheme();
+    initBankFilters();
+    renderSetup();
+  </script>
+</body>
+</html>
